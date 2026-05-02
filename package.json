@@ -1,0 +1,30 @@
+{
+  "name": "pixi-pure-effects",
+  "version": "1.0.0",
+  "description": "纯代码实现的PixiJS游戏特效库，零外部素材，适配微信小游戏",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "mkdir -p dist && cp index.js dist/ && cp -r src dist/"
+  },
+  "keywords": [
+    "pixi.js",
+    "game",
+    "effects",
+    "wechat",
+    "minigame",
+    "lightning",
+    "particle",
+    "magic"
+  ],
+  "author": "",
+  "license": "MIT",
+  "peerDependencies": {
+    "pixi.js": ">=8.0.0"
+  },
+  "optionalDependencies": {
+    "@pixi/filter-glow": ">=5.0.0",
+    "@pixi/filter-blur": ">=5.0.0"
+  }
+}

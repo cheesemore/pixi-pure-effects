@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixi Pure Effects 特效库演示</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #1a1a2e;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #canvas {
+      border: 2px solid #00ffff;
+      border-radius: 8px;
+      background: #0f0f1a;
+    }
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 800px;
+    }
+    button {
+      padding: 10px 20px;
+      background: linear-gradient(45deg, #00ffff, #0080ff);
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    button:hover {
+      transform: scale(1.05);
+    }
+    button:active {
+      transform: scale(0.95);
+    }
+    .tips {
+      margin-top: 15px;
+      color: #aaa;
+      text-align: center;
+      font-size: 14px;
+      max-width: 600px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎮 Pixi Pure Effects 特效库演示</h1>
+  <canvas id="canvas" width="800" height="600"></canvas>
+  
+  <div class="controls">
+    <button onclick="playRingMagic()">环形法阵</button>
+    <button onclick="playLineStreamer()">线条流光</button>
+    <button onclick="playExplosion()">爆炸粒子</button>
+    <button onclick="playTrailLight()">拖尾光效(移动鼠标)</button>
+    <button onclick="playShockwave()">冲击波</button>
+    <button onclick="playTwinkleSpot()">闪烁光点</button>
+    <button onclick="playArcLightning()">电弧闪电</button>
+    <button onclick="clearAll()">清空所有特效</button>
+  </div>
+
+  <div class="tips">
+    所有特效均为纯代码绘制，无任何外部图片/音频素材<br>
+    支持微信小游戏环境，模块化设计，可单独引用需要的特效
+  </div>
+
+  <!-- 引入PixiJS和滤镜 -->
+  <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.15.0/dist/pixi.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@pixi/filter-glow@5.1.1/lib/filter-glow.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@pixi/filter-blur@5.1.1/lib/filter-blur.min.js"></script>
+
+  <!-- 引入特效库 -->
+  <script type="module">
+    import * as PixiEffects from './index.js'
+
+    // 初始化Pixi应用
+    const app = new PIXI.Application({
+      view: document.getElementById('canvas'),
+      width: 800,
+      height: 600,
+      backgroundColor: 0x0f0f1a,
+      antialias: true
+    })
+
+    // 全局变量存储特效实例
+    window.effects = []
+    window.trailTarget = new PIXI.Graphics()
+
+    // 初始化拖尾目标点（跟随鼠标）
+    trailTarget.x = 400
+    trailTarget.y = 300
+    app.stage.addChild(trailTarget)
+
+    // 鼠标移动事件
+    app.view.addEventListener('mousemove', (e) => {
+      const rect = app.view.getBoundingClientRect()
+      trailTarget.x = e.clientX - rect.left
+      trailTarget.y = e.clientY - rect.top
+    })
+
+    /**
+     * 1. 环形法阵演示
+     */
+    window.playRingMagic = () => {
+      const effect = new PixiEffects.RingMagicArray(app, {
+        x: 400,
+        y: 300,
+        radius: 150,
+        layers: 3,
+        rotateSpeed: 1.5,
+        colors: ['#00ffff', '#ff00ff', '#ffff00'],
+        duration: 5000
+      })
+      effect.play()
+      effects.push(effect)
+    }
+
+    /**
+     * 2. 线条流光演示
+     */
+    window.playLineStreamer = () => {
+      const path = [
+        {x: 100, y: 300},
+        {x: 250, y: 200},
+        {x: 400, y: 350},
+        {x: 550, y: 250},
+        {x: 700, y: 300}
+      ]
+
+      const effect = new PixiEffects.LineStreamer(app, {
+        points: path,
+        lineWidth: 4,
+        color: '#ff0066',
+        flowColor: '#ffff00',
+        speed: 0.04,
+        flowLength: 0.3,
+        direction: 'bidirectional',
+        curve: true,
+        duration: 6000
+      })
+      effect.play()
+      effects.push(effect)
+    }
+
+    /**
+     * 3. 爆炸粒子演示
+     */
+    window.playExplosion = () => {
+      const effect = new PixiEffects.ExplosionParticle(app, {
+        x: Math.random() * 600 + 100,
+        y: Math.random() * 400 + 100,
+        count: 60,
+        minSize: 3,
+        maxSize: 8,
+        colors: ['#ffcc00', '#ff6600', '#ff0000', '#ffffff'],
+        shape: 'circle',
+        gravity: 0.2,
+        lifetime: 1500
+      })
+      effect.play()
+      effects.push(effect)
+    }
+
+    /**
+     * 4. 拖尾光效演示
+     */
+    window.playTrailLight = () => {
+      // 先清空之前的拖尾
+      effects = effects.filter(e => {
+        if (e instanceof PixiEffects.TrailLightEffect) {
+          e.destroy()
+          return false
+        }
+        return true
+      })
+
+      const effect = new PixiEffects.TrailLightEffect(app, {
+        target: trailTarget,
+        trailLength: 30,
+        maxWidth: 12,
+        color: '#00ff88',
+        glowStrength: 4,
+        smoothness: 0.6,
+        duration: 8000
+      })
+      effect.play()
+      effects.push(effect)
+    }
+
+    /**
+     * 5. 冲击波演示
+     */
+    window.playShockwave = () => {
+      const effect = new PixiEffects.ShockwaveEffect(app, {
+        x: 400,
+        y: 300,
+        maxRadius: 300,
+        waveCount: 3,
+        lineWidth: 4,
+        color: '#ffffff',
+        expandSpeed: 6,
+        emitInterval: 200,
+        duration: 2000
+      })
+      effect.play()
+      effects.push(effect)
+    }
+
+    /**
+     * 6. 闪烁光点演示
+     */
+    window.playTwinkleSpot = () => {
+      const effect = new PixiEffects.TwinkleLightSpot(app, {
+        x: 400,
+        y: 300,
+        count: 50,
+        areaWidth: 500,
+        areaHeight: 400,
+        colors: ['#ffffff', '#ffffaa', '#ffaaee', '#aaaaff'],
+        mode: 'wandering',
+        moveSpeed: 0.8,
+        twinkleSpeed: 0.06,
+        duration: 10000
+      })
+      effect.play()
+      effects.push(effect)
+    }
+
+    /**
+     * 7. 电弧闪电演示
+     */
+    window.playArcLightning = () => {
+      const effect = new PixiEffects.ArcLightningEffect(app, {
+        startX: 100,
+        startY: 300,
+        endX: 700,
+        endY: 300,
+        segments: 12,
+        maxOffset: 25,
+        thickness: 3,
+        color: '#00ffff',
+        glowColor: '#ffffff',
+        flickerFrequency: 0.4,
+        mode: 'bolt',
+        duration: 3000
+      })
+      effect.play()
+      effects.push(effect)
+    }
+
+    /**
+     * 清空所有特效
+     */
+    window.clearAll = () => {
+      effects.forEach(e => e.destroy())
+      effects = []
+    }
+
+    // 页面加载完成后默认播放环形法阵
+    window.onload = () => {
+      playRingMagic()
+    }
+  </script>
+</body>
+</html>
